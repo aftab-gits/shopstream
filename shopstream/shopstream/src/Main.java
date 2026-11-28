@@ -19,6 +19,36 @@ public class Main{
         tryAdd(inventoryService, new Product(1, "Phone", 9999, 6));
         tryAdd(inventoryService, new Product(2, "Laptop", 49999, 1));
         tryAdd(inventoryService, new Product(3, "TV", 1000, 5));
+        Thread t1 = new Thread(() -> {
+            try {
+                inventoryService.reduceStock(2, 1);
+                System.out.println(Thread.currentThread().getName() + " bought the laptop");
+            } catch (RuntimeException e) {
+                System.out.println(Thread.currentThread().getName() + " failed: " + e.getMessage());
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            try {
+                inventoryService.reduceStock(2, 1);
+                System.out.println(Thread.currentThread().getName() + " bought the laptop");
+            } catch (RuntimeException e) {
+                System.out.println(Thread.currentThread().getName() + " failed: " + e.getMessage());
+            }
+        });
+
+        t1.start();
+        t2.start();
+
+        try {
+            t1.join();
+            t2.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        System.out.println("Final: " + inventoryService.getById(2));
+
 
 //        List<Product> allProduct = inventoryService.getAllProduct();
 //        System.out.println("All Products are :\n " + allProduct);
@@ -84,7 +114,7 @@ public class Main{
 
         System.out.println("Producsts sorted by price are "+ inventoryService.getProductsSortedByPrice());
 
-        inventoryService.lazyDemo();
+
 
 
 

@@ -1,34 +1,30 @@
+import java.util.concurrent.atomic.AtomicInteger;
 public class RaceDemo {
+    static AtomicInteger counter = new AtomicInteger();
+    static final Object lock1 = new Object();
+    static final Object lock2 = new Object();
 
-    static int counter=0;
+    public static void main(String[] args) throws InterruptedException {
+        long start = System.currentTimeMillis();
 
-    static synchronized void increment() {
-        counter++;
-    }
-
-    public static  void main(String[] args){
-
-        System.out.println("Race demo Tutorial");
-
-        Runnable task = ()->{
-            for(int i = 1 ; i<=100000 ; i++){
-                increment();
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 100000; i++) {
+                counter.incrementAndGet();
             }
-        };
+        });
 
-        Thread t1 = new Thread(task);
-        Thread t2 = new Thread(task);
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 100000; i++) {
+                counter.incrementAndGet();
+            }
+        });
 
         t1.start();
         t2.start();
-        try {
-            t1.join();
-            t2.join();
-        }
-        catch (Exception e){
-            e.printStackTrace();
-        }
+        t1.join();
+        t2.join();
 
-        System.out.println("Expected value of Counter is 2000 "+counter);
+        long time = System.currentTimeMillis() - start;
+        System.out.println("Expected: 200000, Actual: " + counter.get() + ", Time: " + time + " ms");
     }
 }

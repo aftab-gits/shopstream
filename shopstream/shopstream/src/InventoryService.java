@@ -9,16 +9,20 @@ public class InventoryService {
 
     private static final int LOW_STOCK_VAL=5;
     private final List<Product> listOfProduct = new ArrayList<>();
+    private final Object lock = new Object();
 
     public void addProduct(Product product){
 
-        if(product.price()<=0){
-            throw  new InvalidPriceException(product.id());
+        synchronized (lock) {
+
+            if (product.price() <= 0) {
+                throw new InvalidPriceException(product.id());
+            }
+
+            listOfProduct.add(product);
         }
-
-
-        listOfProduct.add(product);
     }
+
 
     public Optional<Product> findById(int id){
         for(Product p: listOfProduct){
@@ -76,31 +80,37 @@ public class InventoryService {
         return index;
     }
 
-    public void reduceStock(int id, int quantity){
 
-        if(quantity<0)
+
+        public void reduceStock ( int id, int quantity){
+
+        synchronized (lock)
         {
-            throw new IllegalArgumentException("Quantity must be greater than 0");
+
+            if (quantity < 0) {
+                throw new IllegalArgumentException("Quantity must be greater than 0");
+            }
+
+            Product p = getById(id);
+
+            if (p.quantity() < quantity) {
+                throw new InsufficeientStockException(p.name(),id, quantity);
+
+
+            } else {
+                p = new Product(id, p.name(), p.price(), p.quantity() - quantity);
+            }
+
+
+            int index = findIndex(listOfProduct, id);
+
+            listOfProduct.set(index, p);
         }
 
-        Product p = getById(id);
-
-        if(p.quantity()<quantity){
-            throw new InsufficeientStockException(id,quantity);
-
-
-        }
-        else {
-            p = new Product(id,p.name(),p.price(),p.quantity()-quantity);
-        }
-
-
-        int index = findIndex(listOfProduct,id);
-
-        listOfProduct.set(index,p);
 
 
     }
+
 
 
     public List<Product> getProductsAbove(double minPrice){
