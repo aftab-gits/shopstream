@@ -5,6 +5,7 @@ import java.util.Optional;
 
 
 
+
 public class InventoryService {
 
     private static final int LOW_STOCK_VAL=5;
@@ -147,6 +148,30 @@ public class InventoryService {
     public List<Product> getProductsSortedByPrice(){
 
         return listOfProduct.stream().sorted(Comparator.comparingDouble(Product::price)).toList();
+    }
+
+    public double getTotalInventoryValue() {
+        synchronized (lock) {
+
+            return listOfProduct.stream()
+                    .mapToDouble(p -> p.price() * p.price())
+                    .sum();
+
+        }
+    }
+
+    public Optional<Product> getMostExpensiveProduct(){
+        synchronized (lock) {
+            return listOfProduct.stream()
+                    .max(Comparator.comparingDouble(Product::price));
+        }
+    }
+
+    public boolean hasLowStock() {
+        synchronized (lock) {
+            return listOfProduct.stream()
+                    .anyMatch(p -> p.quantity() < LOW_STOCK_VAL);
+        }
     }
 
     
